@@ -18,6 +18,7 @@ export default function App() {
     email: '',
     risks: '',
     report: '',
+    finalReport: '',
     isLoading: false,
     error: null,
   });
@@ -344,7 +345,7 @@ export default function App() {
                   <div className="flex items-center gap-3">
                     {state.error && (
                       <button 
-                        onClick={handleExtract}
+                        onClick={handleGenerateEmail}
                         disabled={state.isLoading}
                         className="bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2.5 rounded-lg font-medium flex items-center gap-2 transition-colors border border-red-200"
                       >
@@ -417,7 +418,7 @@ export default function App() {
                   <div className="flex justify-end gap-3">
                     {state.error && (
                       <button 
-                        onClick={handleGenerateEmail}
+                        onClick={handleGenerateRisks}
                         disabled={state.isLoading}
                         className="bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2.5 rounded-lg font-medium flex items-center gap-2 transition-colors border border-red-200"
                       >
@@ -462,7 +463,7 @@ export default function App() {
                 <div className="flex justify-end gap-3">
                   {state.error && (
                     <button 
-                      onClick={handleGenerateRisks}
+                      onClick={handleGenerateReport}
                       disabled={state.isLoading}
                       className="bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2.5 rounded-lg font-medium flex items-center gap-2 transition-colors border border-red-200"
                     >
@@ -506,7 +507,7 @@ export default function App() {
                 <div className="flex justify-end gap-3">
                   {state.error && (
                     <button 
-                      onClick={handleGenerateReport}
+                      onClick={handleGenerateFinal}
                       disabled={state.isLoading}
                       className="bg-red-50 hover:bg-red-100 text-red-600 px-4 py-2.5 rounded-lg font-medium flex items-center gap-2 transition-colors border border-red-200"
                     >

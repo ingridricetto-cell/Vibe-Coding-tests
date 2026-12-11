@@ -18,25 +18,28 @@ const ai = new GoogleGenAI({
   },
 });
 
-async function generateContentWithRetry(options: any, maxRetries = 5) {
-  let currentModel = options.model || 'gemini-3.8-flash';
+async function generateContentWithRetry(options: any, maxRetries = 3) {
+  let currentModel = options.model || 'gemini-4-hydrogen';
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     try {
-      options.model = currentModel;
-      return await ai.models.generateContent(options);
+      return await ai.models.generateContent({ ...options, model: currentModel });
     } catch (error: any) {
       const errorStr = typeof error === 'object' ? JSON.stringify(error) + String(error) + (error.message || '') : String(error);
-      if (errorStr.includes('503') || errorStr.includes('high demand') || errorStr.includes('UNAVAILABLE') || errorStr.includes('429') || errorStr.includes('RESOURCE_EXHAUSTED')) {
+      if (
+        errorStr.includes('503') ||
+        errorStr.includes('high demand') ||
+        errorStr.includes('UNAVAILABLE') ||
+        errorStr.includes('429') ||
+        errorStr.includes('RESOURCE_EXHAUSTED') ||
+        errorStr.includes('404') ||
+        errorStr.includes('NOT_FOUND')
+      ) {
         if (attempt === maxRetries) {
           throw error;
         }
-        // Switch to a lighter model after the first failure
-        if (attempt >= 1) {
-          console.log(`[Attempt ${attempt}] Falling back to gemini-3.1-flash-lite due to quota/demand.`);
-          currentModel = 'gemini-3.1-flash-lite';
-        }
-        const delay = attempt * 3000;
-        console.log(`[Attempt ${attempt}] Retrying in ${delay}ms...`);
+        console.log(`[Attempt ${attempt}] Falling back to gemini-3.5-flash-lite due to availability/demand.`);
+        currentModel = 'gemini-3.5-flash-lite';
+        const delay = attempt * 1000;
         await new Promise(resolve => setTimeout(resolve, delay));
       } else {
         throw error;
@@ -55,7 +58,7 @@ app.post('/api/extract', async (req, res) => {
       const langPrompt = { 'pt': 'Português', 'en': 'Inglês', 'es': 'Espanhol' }[language as string] || 'Português';
 
       const response = await generateContentWithRetry({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-4-hydrogen',
         contents: `Analise a transcrição a seguir e extraia as informações ESTRITAMENTE NO IDIOMA: ${langPrompt}.\n1. Stakeholders envolvidos\n2. Siglas e termos a serem confirmados\n3. Datas e Prazos\n4. Próximos Passos (Ação e Responsável)\n\nTranscrição:\n${transcript}`,
         config: {
           responseMimeType: 'application/json',
@@ -110,7 +113,7 @@ REGRAS:
 - Idioma: ${langPrompt}.`;
 
       const response = await generateContentWithRetry({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-4-hydrogen',
         contents: prompt,
       });
 
@@ -134,7 +137,7 @@ Use a PRIMEIRA PESSOA contando o que está ocorrendo e preveja/alerte sobre "Pon
 Nunca mencione que você é IA.`;
 
       const response = await generateContentWithRetry({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-4-hydrogen',
         contents: prompt,
       });
 
@@ -166,7 +169,7 @@ Early Next Week: [Action] ([Owner]).
 REGRAS: Seja denso, executivo, em um único parágrafo para o status, um para riscos e bullets para próximos passos. NUNCA mencione IA.`;
 
       const response = await generateContentWithRetry({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-4-hydrogen',
         contents: prompt,
       });
 
@@ -194,7 +197,7 @@ ${report}
 Retorne apenas o texto traduzido e o sentimento.`;
 
       const response = await generateContentWithRetry({
-        model: 'gemini-3.8-flash',
+        model: 'gemini-4-hydrogen',
         contents: prompt,
       });
       
